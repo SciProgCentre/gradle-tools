@@ -324,7 +324,7 @@ public abstract class KScienceMppExtension @Inject constructor(project: Project)
             project.configure<KotlinMultiplatformExtension> {
                 js {
                     compilerOptions {
-                        target = "es2015"
+                        target = "es2020"
                     }
                     useEsModules()
                     block()

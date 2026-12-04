@@ -13,7 +13,8 @@ import space.kscience.gradle.KSciencePlugin
 import space.kscience.gradle.KScienceVersions
 
 internal val defaultKotlinCommonArgs: List<String> = listOf(
-    "-Xexpect-actual-classes"
+    "-Xexpect-actual-classes",
+    "-Xcompanion-blocks"
 )
 
 internal fun KotlinJvmCompilerOptions.defaultKotlinJvmOpts() {

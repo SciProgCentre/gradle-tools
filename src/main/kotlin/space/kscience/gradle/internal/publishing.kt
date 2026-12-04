@@ -8,7 +8,10 @@ import org.gradle.api.publish.maven.MavenPom
 import org.gradle.api.publish.maven.MavenPublication
 import org.gradle.api.tasks.bundling.Jar
 import org.gradle.kotlin.dsl.*
+import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension
+import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
+import org.jetbrains.kotlin.gradle.plugin.KotlinPublicationFormat
 
 internal fun Project.requestPropertyOrNull(propertyName: String): String? = findProperty(propertyName) as? String
     ?: System.getenv(propertyName)
@@ -38,6 +41,12 @@ internal fun Project.setupPublication(mavenPomConfiguration: MavenPom.() -> Unit
 
                     artifact(sourcesJar)
                 }
+            }
+
+            plugins.withId("org.jetbrains.kotlin.multiplatform") {
+                val kotlin = extensions.findByType<KotlinMultiplatformExtension>()!!
+                @OptIn(ExperimentalKotlinGradlePluginApi::class)
+                kotlin.publishing.publicationFormat.set(KotlinPublicationFormat.KOTLIN_ARCHIVE)
             }
 
             // Process each publication we have in this project
