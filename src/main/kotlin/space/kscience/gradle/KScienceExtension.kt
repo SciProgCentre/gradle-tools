@@ -10,8 +10,6 @@ import org.gradle.kotlin.dsl.*
 import org.gradle.language.jvm.tasks.ProcessResources
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
-import org.jetbrains.kotlin.gradle.dsl.HasConfigurableKotlinCompilerOptions
-import org.jetbrains.kotlin.gradle.dsl.KotlinCommonCompilerOptions
 import org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
@@ -119,13 +117,9 @@ public abstract class KScienceExtension @Inject constructor(override val project
         block: SerializationTargets.() -> Unit = {},
     ): Unit = project.run {
         plugins.apply("org.jetbrains.kotlin.plugin.serialization")
-        val artifactName = if (version.startsWith("0")) {
-            "kotlinx-serialization-runtime"
-        } else {
-            "kotlinx-serialization-core"
-        }
+
         useCommonDependency(
-            "org.jetbrains.kotlinx:$artifactName:$version",
+            "org.jetbrains.kotlinx:kotlinx-serialization-core:$version",
             dependencySourceSet = sourceSet,
             dependencyConfiguration = configuration
         )
@@ -179,17 +173,6 @@ public abstract class KScienceExtension @Inject constructor(override val project
         dependencyBlock: KotlinDependencyHandler.() -> Unit,
     ): Unit = dependencies(defaultSourceSet.key, dependencyBlock)
 
-
-    /**
-     * Add context parameters to the project
-     */
-    @Deprecated("Not needed in Kotlin 2.4", replaceWith = ReplaceWith(""))
-    public fun useContextParameters() {
-        @Suppress("UNCHECKED_CAST")
-        (project.extensions.getByName("kotlin") as? HasConfigurableKotlinCompilerOptions<KotlinCommonCompilerOptions>)?.compilerOptions {
-            freeCompilerArgs.addAll("-Xcontext-parameters")
-        }
-    }
 
     public operator fun DefaultSourceSet.invoke(dependencyBlock: KotlinDependencyHandler.() -> Unit) {
         dependencies(this, dependencyBlock)
