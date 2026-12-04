@@ -39,10 +39,19 @@ public class SerializationTargets(
         dependencyConfiguration = configuration,
     )
 
+    @Deprecated("Use kotaml")
     public fun Project.yamlKt(
         version: String = KScienceVersions.Serialization.yamlKtVersion,
     ): Unit = useCommonDependency(
         "net.mamoe.yamlkt:yamlkt:$version",
+        dependencySourceSet = sourceSet,
+        dependencyConfiguration = configuration,
+    )
+
+    public fun Project.kotaml(
+        version: String = KScienceVersions.Serialization.kotamlVersion,
+    ): Unit = useCommonDependency(
+        "io.heapy.kotaml:kotaml:$version",
         dependencySourceSet = sourceSet,
         dependencyConfiguration = configuration,
     )

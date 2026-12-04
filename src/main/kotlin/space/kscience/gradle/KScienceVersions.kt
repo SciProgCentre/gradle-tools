@@ -8,7 +8,7 @@ import org.tomlj.Toml
  */
 public object KScienceVersions {
 
-    private val toml by lazy {
+    internal val toml by lazy {
         Toml.parse(javaClass.getResource("/libs.versions.toml")!!.readText())
     }
 
@@ -26,5 +26,6 @@ public object KScienceVersions {
     public object Serialization {
         public val xmlVersion: String get() = toml.getString("versions.xmlutil")!!
         public val yamlKtVersion: String get() = toml.getString("versions.yamlkt")!!
+        public val kotamlVersion: String get() = toml.getString("versions.kotaml")!!
     }
 }

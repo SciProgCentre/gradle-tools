@@ -1,13 +1,13 @@
 [versions]
 # @pin
-kotlin = "2.5.0-Beta1"
+kotlin = "2.5.0-Beta2"
 # @pin
-tools = "0.22.2-kotlin-2.5.0-Beta1"
+tools = "0.23.0-kotlin-2.5.0-Beta2"
 atomicfu = "0.33.0"
 changelog = "2.5.0"
 compose = "1.12.0"
 dokka = "2.2.0"
-jsBom = "2026.9.1"
+jsBom = "2026.11.1"
 junit = "5.10.2"
 kotlin-jupyter = "0.19.0-958"
 kotlinx-benchmark = "0.5.0"
@@ -26,6 +26,7 @@ logback = "1.6.3"
 slf4j = "2.0.19"
 xmlutil = "1.0.2.1"
 yamlkt = "0.13.0"
+kotaml = "0.113.0"
 opensavvy-resources = "0.6.2"
 maven-publish = "0.37.0"
 
@@ -125,3 +126,4 @@ xmlutil-core = { module = "io.github.pdvrieze.xmlutil:core", version.ref = "xmlu
 xmlutil-ktor = { module = "io.github.pdvrieze.xmlutil:ktor", version.ref = "xmlutil" }
 xmlutil-serialization = { module = "io.github.pdvrieze.xmlutil:serialization", version.ref = "xmlutil" }
 yamlkt = { module = "net.mamoe.yamlkt:yamlkt", version.ref = "yamlkt" }
+kotaml = { module = "io.heapy.kotaml:kotaml", version.ref = "kotaml"}
