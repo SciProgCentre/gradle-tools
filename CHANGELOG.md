@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Deprecated
 
 ### Removed
+- Automatic Abi validation. Project still could set abi validation for subprojects
 - Default loading ofJsBom. To be replaced with kotlin-wrappers version catalog in the future. 
 
 ### Fixed

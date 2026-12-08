@@ -8,11 +8,11 @@ import org.gradle.api.tasks.testing.Test
 import org.gradle.jvm.toolchain.JavaLanguageVersion
 import org.gradle.kotlin.dsl.*
 import org.gradle.language.jvm.tasks.ProcessResources
+import org.jetbrains.kotlin.gradle.ExperimentalJsTestDsl
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
-import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
 import org.jetbrains.kotlin.gradle.plugin.KotlinCompilation
 import org.jetbrains.kotlin.gradle.plugin.KotlinDependencyHandler
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
@@ -24,7 +24,6 @@ import org.jetbrains.kotlin.gradle.targets.jvm.KotlinJvmTarget
 import space.kscience.gradle.internal.defaultKotlinJvmOpts
 import space.kscience.gradle.internal.requestPropertyOrNull
 import space.kscience.gradle.internal.useCommonDependency
-import space.kscience.gradle.internal.withKotlin
 import javax.inject.Inject
 
 public enum class DependencyConfiguration {
@@ -76,16 +75,6 @@ public abstract class KScienceExtension @Inject constructor(override val project
     public val jdkVersionProperty: Property<Int> = project.objects.property<Int>()
 
     override var maturity: Maturity = Maturity.EXPERIMENTAL
-        set(value) {
-            field = value
-            //enable abi validation for stable and development builds
-            if(value.isMature()) {
-                project.withKotlin {
-                    @OptIn(ExperimentalAbiValidation::class)
-                    abiValidation()
-                }
-            }
-        }
 
     /**
      * Use coroutines-core with default version or [version]
@@ -323,6 +312,7 @@ public abstract class KScienceMppExtension @Inject constructor(project: Project)
         project.pluginManager.withPlugin("org.jetbrains.kotlin.multiplatform") {
             project.configure<KotlinMultiplatformExtension> {
                 js {
+                    browser()
                     compilerOptions {
                         target = "es2020"
                     }
@@ -344,7 +334,6 @@ public abstract class KScienceMppExtension @Inject constructor(project: Project)
     /**
      * Add Wasm/Js target
      */
-    @OptIn(ExperimentalWasmDsl::class)
     public fun wasmJs(block: KotlinWasmJsTargetDsl.() -> Unit = {}) {
 
         project.pluginManager.withPlugin("org.jetbrains.kotlin.multiplatform") {
@@ -392,11 +381,6 @@ public abstract class KScienceMppExtension @Inject constructor(project: Project)
     @Deprecated("Use wasmJs", ReplaceWith("wasmJs(block)"))
     public fun wasm(block: KotlinWasmJsTargetDsl.() -> Unit = {}): Unit = wasmJs(block)
 
-    public fun jvmAndJs() {
-        jvm()
-        js()
-    }
-
     /**
      * Jvm and Js source sets including copy of Js bundle into JVM resources
      *
@@ -442,29 +426,6 @@ public abstract class KScienceMppExtension @Inject constructor(project: Project)
             jvmConfig()
         }
     }
-
-    /**
-     * Executable fullstack application
-     */
-    @Deprecated(
-        "Use fullStack",
-        ReplaceWith("fullStack(bundleName, mainClassName, development, jvmConfig, jsConfig, browserConfig)")
-    )
-    public fun fullStackApplication(
-        mainClassName: String,
-        bundleName: String = "js/bundle.js",
-        development: Boolean = false,
-        jvmConfig: KotlinJvmTarget.() -> Unit = {},
-        jsConfig: KotlinJsTargetDsl.() -> Unit = {},
-        browserConfig: KotlinJsBrowserDsl.() -> Unit = {},
-    ): Unit = fullStack(
-        bundleName = bundleName,
-        mainClassName = mainClassName,
-        development = development,
-        jvmConfig = jvmConfig,
-        jsConfig = jsConfig,
-        browserConfig = browserConfig
-    )
 
     /**
      * Enable all supported native targets
