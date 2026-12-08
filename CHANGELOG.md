@@ -9,17 +9,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 ### Changed
-- Replaced yaml-kt with kotaml
 
 ### Deprecated
 
 ### Removed
-- Automatic Abi validation. Project still could set abi validation for subprojects
-- Default loading ofJsBom. To be replaced with kotlin-wrappers version catalog in the future. 
 
 ### Fixed
 
 ### Security
+
+## 0.23.1-kotlin-2.5.0 - 2026-12-08
+
+### Changed
+
+- Replaced yaml-kt with kotaml
+
+### Removed
+
+- Automatic Abi validation. Project still could set abi validation for subprojects
+- Default loading ofJsBom. To be replaced with kotlin-wrappers version catalog in the future.
 
 ## 0.22.1-kotlin-2.4.20 - 2026-09-07
 
