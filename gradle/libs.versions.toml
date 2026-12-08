@@ -1,44 +1,45 @@
 [versions]
 # @pin
-kotlin = "2.3.0"
+kotlin = "2.5.0"
 # @pin
-tools = "0.20.2-kotlin-2.3.0"
-atomicfu = "0.29.0"
+tools = "0.23.1-kotlin-2.5.0"
+atomicfu = "0.33.0"
 changelog = "2.5.0"
-compose = "1.9.3"
-dokka = "2.1.0"
-jsBom = "2025.12.6"
+compose = "1.13.0"
+dokka = "2.3.0"
+jsBom = "2026.11.5"
 junit = "5.10.2"
-# @pin
-kotlin-jupyter = "0.15.0-634"
-kotlinx-benchmark = "0.4.15"
+kotlin-jupyter = "0.19.0-958"
+kotlinx-benchmark = "0.5.0"
 kotlinx-cli = "0.3.6"
-kotlinx-coroutines = "1.10.2"
-kotlinx-datetime = "0.7.1"
+kotlinx-coroutines = "1.11.0"
+kotlinx-datetime = "0.8.0"
 kotlinx-html = "0.12.0"
-kotlinx-knit = "0.5.0"
+kotlinx-knit = "0.5.1"
 kotlinx-nodejs = "0.0.7"
-kotlinx-serialization = "1.9.0"
-kotlinx-io = "0.8.2"
-kover = "0.9.4"
-ktor = "3.3.3"
-ksp = "2.3.4"
-logback = "1.5.22"
-slf4j = "2.0.17"
-xmlutil = "0.91.3"
+kotlinx-serialization = "1.13.0"
+kotlinx-io = "0.9.3"
+kover = "0.9.11"
+ktor = "3.6.2"
+ksp = "2.3.15"
+logback = "1.6.8"
+slf4j = "2.0.20"
+xmlutil = "1.0.2.1"
 yamlkt = "0.13.0"
-opensavvy-resources = "0.6.0"
+kotaml = "0.113.0"
+opensavvy-resources = "0.6.2"
+maven-publish = "0.37.0"
 
 [plugins]
-maven-publish = "com.vanniktech.maven.publish:0.35.0"
-maven-publish-base = "com.vanniktech.maven.publish.base:0.35.0"
+maven-publish = { id = "com.vanniktech.maven.publish", version.ref = "maven-publish" }
+maven-publish-base = { id = "com.vanniktech.maven.publish.base", version.ref = "maven-publish" }
 compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 compose-jb = { id = "org.jetbrains.compose", version.ref = "compose" }
 jetbrains-changelog = { id = "org.jetbrains.changelog", version.ref = "changelog" }
 jetbrains-dokka = { id = "org.jetbrains.dokka", version.ref = "dokka" }
 kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlin-android-extensions = { id = "org.jetbrains.kotlin.android.extensions", version.ref = "kotlin" }
-kotlin-dsl = "org.gradle.kotlin.kotlin-dsl:6.5.1"
+kotlin-dsl = "org.gradle.kotlin.kotlin-dsl:6.8.1"
 kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlin-js = { id = "org.jetbrains.kotlin.js", version.ref = "kotlin" }
@@ -62,12 +63,25 @@ ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 ktor = { id = "io.ktor.plugin", version.ref = "ktor" }
 opensavvy-resources-producer = { id = "dev.opensavvy.resources.producer", version.ref = "opensavvy-resources" }
 opensavvy-resources-consumer = { id = "dev.opensavvy.resources.consumer", version.ref = "opensavvy-resources" }
-versions = "com.github.ben-manes.versions:0.53.0"
-versions-update = "nl.littlerobots.version-catalog-update:1.0.1"
+versions = "com.github.ben-manes.versions:0.67.0"
+versions-update = "nl.littlerobots.version-catalog-update:1.1.2"
 
 [libraries]
 atomicfu = { module = "org.jetbrains.kotlinx:atomicfu", version.ref = "atomicfu" }
-freemarker = "org.freemarker:freemarker:2.3.34"
+compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "compose" }
+compose-foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "compose" }
+compose-material = { module = "org.jetbrains.compose.material:material", version.ref = "compose" }
+compose-material3 = { module = "org.jetbrains.compose.material3:material3", version.ref = "compose" }
+compose-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "compose" }
+compose-preview = { module = "org.jetbrains.compose.ui:ui-tooling-preview", version.ref = "compose" }
+compose-components-resources = { module = "org.jetbrains.compose.components:components-resources", version.ref = "compose" }
+compose-components-uiToolingPreview = { module = "org.jetbrains.compose.components:components-ui-tooling-preview", version.ref = "compose" }
+compose-components-splitPane = { module = "org.jetbrains.compose.components:components-splitpane", version.ref = "compose" }
+compose-material-icons-core = { module = "org.jetbrains.compose.material:material-icons-core", version.ref = "compose" }
+compose-material-icons-extended = { module = "org.jetbrains.compose.material:material-icons-extended", version.ref = "compose" }
+compose-html-core = { module = "org.jetbrains.compose.html:html-core", version.ref = "compose" }
+compose-html-svg = { module = "org.jetbrains.compose.html:html-svg", version.ref = "compose" }
+freemarker = "org.freemarker:freemarker:2.3.35"
 kotlin-js-wrappers = { module = "org.jetbrains.kotlin-wrappers:kotlin-wrappers-bom", version.ref = "jsBom" }
 kotlin-reflect = { module = "org.jetbrains.kotlin:kotlin-reflect", version.ref = "kotlin" }
 kotlin-sam-with-receiver-compiler-plugin-embeddable = { module = "org.jetbrains.kotlin:kotlin-sam-with-receiver-compiler-plugin-embeddable", version.ref = "kotlin" }
@@ -101,15 +115,16 @@ kotlinx-serialization-hocon = { module = "org.jetbrains.kotlinx:kotlinx-serializ
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinx-serialization" }
 kotlinx-serialization-properties = { module = "org.jetbrains.kotlinx:kotlinx-serialization-properties", version.ref = "kotlinx-serialization" }
 kotlinx-serialization-protobuf = { module = "org.jetbrains.kotlinx:kotlinx-serialization-protobuf", version.ref = "kotlinx-serialization" }
-kotlinx-browser = "org.jetbrains.kotlinx:kotlinx-browser:0.5.0"
+kotlinx-browser = "org.jetbrains.kotlinx:kotlinx-browser:0.6.1"
 kotlinx-io-core = { module = "org.jetbrains.kotlinx:kotlinx-io-core", version.ref = "kotlinx-io" }
 kotlinx-io-bytestring = { module = "org.jetbrains.kotlinx:kotlinx-io-bytestring", version.ref = "kotlinx-io" }
 ksp-api = { module = "com.google.devtools.ksp:symbol-processing-api", version.ref = "ksp" }
 ktor-bom = { module = "io.ktor:ktor-bom", version.ref = "ktor" }
 logback-classic = { module = "ch.qos.logback:logback-classic", version.ref = "logback" }
 slf4j = { module = "org.slf4j:slf4j-api", version.ref = "slf4j" }
-tomlj = "org.tomlj:tomlj:1.1.1"
+tomlj = "org.tomlj:tomlj:2.2.0"
 xmlutil-core = { module = "io.github.pdvrieze.xmlutil:core", version.ref = "xmlutil" }
 xmlutil-ktor = { module = "io.github.pdvrieze.xmlutil:ktor", version.ref = "xmlutil" }
 xmlutil-serialization = { module = "io.github.pdvrieze.xmlutil:serialization", version.ref = "xmlutil" }
 yamlkt = { module = "net.mamoe.yamlkt:yamlkt", version.ref = "yamlkt" }
+kotaml = { module = "io.heapy.kotaml:kotaml", version.ref = "kotaml" }

@@ -1,3 +1,5 @@
+@file:Suppress("DEPRECATION")
+
 package space.kscience.gradle
 
 import freemarker.cache.StringTemplateLoader
@@ -10,13 +12,9 @@ import kotlinx.html.stream.createHTML
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.*
 import org.intellij.lang.annotations.Language
-import org.jetbrains.dokka.gradle.AbstractDokkaTask
-import org.jetbrains.kotlin.gradle.dsl.abi.AbiValidationExtension
-import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
+import org.jetbrains.dokka.gradle.tasks.DokkaGenerateTask
 import space.kscience.gradle.internal.withKScience
-import space.kscience.gradle.internal.withKotlin
 import java.io.File
-import java.io.Serializable
 import java.io.StringWriter
 
 
@@ -33,6 +31,11 @@ public class KScienceReadmeExtension(private val kscience: KSciencePlatformExten
         get() = field ?: project.description
 
     public var maturity: Maturity by kscience::maturity
+
+    /**
+     * Set to true to disable inclusion of this module into a module list in parent readme
+     */
+    public var excludeFromModules: Boolean = false
 
     /**
      * If true, use default templates provided by plugin if override is not defined
@@ -70,8 +73,12 @@ public class KScienceReadmeExtension(private val kscience: KSciencePlatformExten
         templateLoader = fmLoader
     }
 
-    public data class Feature(val id: String, val description: String, val ref: String?, val name: String = id) :
-        Serializable
+    public data class Feature(
+        val id: String,
+        val description: String,
+        val ref: String?,
+        val name: String = id
+    ) : java.io.Serializable
 
     public val features: MutableList<Feature> = mutableListOf()
 
@@ -122,17 +129,18 @@ public class KScienceReadmeExtension(private val kscience: KSciencePlatformExten
         "modules" to {
             buildString {
                 subprojects.forEach { subproject ->
-                    subproject.extensions.findByType<KScienceReadmeExtension>()?.let { ext ->
-                        val path = subproject.path.replaceFirst(":", "").replace(":", "/")
-                        appendLine("\n### [$path]($path)")
-                        ext.description?.let { appendLine("> ${ext.description}") }
-                        appendLine(">\n> **Maturity**: ${ext.maturity}")
-                        val featureString = ext.featuresString(itemPrefix = "> - ", pathPrefix = "$path/")
-                        if (featureString.isNotBlank()) {
-                            appendLine(">\n> **Features:**")
-                            appendLine(featureString)
+                    subproject.extensions.findByType<KScienceReadmeExtension>()?.takeIf { !it.excludeFromModules }
+                        ?.let { ext ->
+                            val path = subproject.path.replaceFirst(":", "").replace(":", "/")
+                            appendLine("\n### [$path]($path)")
+                            ext.description?.let { appendLine("> ${ext.description}") }
+                            appendLine(">\n> **Maturity**: ${ext.maturity}")
+                            val featureString = ext.featuresString(itemPrefix = "> - ", pathPrefix = "$path/")
+                            if (featureString.isNotBlank()) {
+                                appendLine(">\n> **Features:**")
+                                appendLine(featureString)
+                            }
                         }
-                    }
                 }
             }
         }
@@ -173,15 +181,11 @@ public class KScienceReadmeExtension(private val kscience: KSciencePlatformExten
     }
 
     /**
-     * Generate a markdown string listing features
+     * Generate a Markdown string listing features
      */
     internal fun featuresString(itemPrefix: String = " - ", pathPrefix: String = ""): String = buildString {
         features.forEach {
-            appendLine(
-                "$itemPrefix[${it.name}]($pathPrefix${it.ref ?: "#"}) : ${
-                    it.description.lines().firstOrNull() ?: ""
-                }"
-            )
+            appendLine("$itemPrefix[${it.name}]($pathPrefix${it.ref ?: "#"}) : ${it.description}")
         }
     }
 
@@ -227,6 +231,8 @@ public class KScienceReadmeExtension(private val kscience: KSciencePlatformExten
         return result
     }
 
+    public companion object {
+    }
 
 }
 
@@ -240,7 +246,7 @@ internal fun KSciencePlatformExtension.configureReadme() = with(project) {
     val readmeExtension = KScienceReadmeExtension(this@configureReadme)
     this.extensions.add("readme", readmeExtension)
 
-    this@configureReadme.extensions.add("readme", readmeExtension)
+    this@configureReadme.extensions.add("docs", readmeExtension)
 
 
     val generateReadme by tasks.registering {
@@ -282,18 +288,7 @@ internal fun KSciencePlatformExtension.configureReadme() = with(project) {
         }
     }
 
-    tasks.withType<AbstractDokkaTask> {
+    tasks.withType<DokkaGenerateTask> {
         dependsOn(generateReadme)
-    }
-
-
-    // Enable API validation for production releases
-    if (!isInDevelopment && isMature()) {
-        withKotlin {
-            extensions.configure<AbiValidationExtension> {
-                @OptIn(ExperimentalAbiValidation::class)
-                enabled.set(true)
-            }
-        }
     }
 }

@@ -11,8 +11,11 @@ import org.gradle.plugins.signing.Sign
 import org.jetbrains.changelog.ChangelogPlugin
 import org.jetbrains.changelog.ChangelogPluginExtension
 import org.jetbrains.dokka.gradle.DokkaPlugin
+import org.jetbrains.kotlin.gradle.dsl.HasConfigurableKotlinCompilerOptions
+import org.jetbrains.kotlin.gradle.dsl.KotlinCommonCompilerOptions
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
-import org.jetbrains.kotlin.gradle.dsl.abi.AbiValidationVariantSpec
+import org.jetbrains.kotlin.gradle.dsl.abi.AbiValidationExtension
+import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
 import org.jetbrains.kotlin.gradle.targets.js.yarn.YarnLockMismatchReport
 import org.jetbrains.kotlin.gradle.targets.js.yarn.YarnPlugin
 import org.jetbrains.kotlin.gradle.targets.js.yarn.YarnRootExtension
@@ -96,18 +99,30 @@ public abstract class KScienceProjectExtension @Inject constructor(override val 
     /**
      * Configure ABI validation for the project and all subprojects.
      */
-    public fun abiValidation(block: AbiValidationVariantSpec.() -> Unit): Unit = project.allprojects {
-        extensions.findByType<KotlinMultiplatformExtension>()?.apply {
-            extensions.findByType<AbiValidationVariantSpec>()?.apply(block)
+    @OptIn(ExperimentalAbiValidation::class)
+    public fun abiValidation(block: AbiValidationExtension.() -> Unit): Unit = project.allprojects {
+        plugins.withId("org.jetbrains.kotlin.multiplatform") {
+            extensions.findByType<KotlinMultiplatformExtension>()?.apply {
+                //Check if abi validation is enabled to avoid turning it on
+                if (isMature()) {
+                   abiValidation(block)
+                }
+            }
         }
     }
-//
-//    @Suppress("UNCHECKED_CAST")
-//    public fun kotlinCompilerOptions(block: KotlinCommonCompilerOptions.() -> Unit): Unit = project.allprojects {
-//        (project.extensions.getByName("kotlin") as? HasConfigurableKotlinCompilerOptions<KotlinCommonCompilerOptions>)?.compilerOptions(
-//            block
-//        )
-//    }
+
+    @Suppress("UNCHECKED_CAST")
+    public fun kotlinCompilerOptions(block: KotlinCommonCompilerOptions.() -> Unit): Unit = project.allprojects {
+        plugins.withId("org.jetbrains.kotlin.multiplatform") {
+            project.extensions.findByType<HasConfigurableKotlinCompilerOptions<KotlinCommonCompilerOptions>>()
+                ?.compilerOptions(block)
+        }
+
+        plugins.withId("org.jetbrains.kotlin.jvm") {
+            project.extensions.findByType<HasConfigurableKotlinCompilerOptions<KotlinCommonCompilerOptions>>()
+                ?.compilerOptions(block)
+        }
+    }
 }
 
 
@@ -169,15 +184,15 @@ public open class KScienceProjectPlugin : Plugin<Project> {
 
         plugins.withType<YarnPlugin> {
             rootProject.configure<YarnRootExtension> {
-                lockFileDirectory = rootDir.resolve("gradle/js")
-                yarnLockMismatchReport = YarnLockMismatchReport.WARNING
+                lockFileDirectoryProperty.set(rootDir.resolve("gradle/js"))
+                yarnLockMismatchReportProperty.set(YarnLockMismatchReport.WARNING)
             }
         }
 
         plugins.withType<WasmYarnPlugin> {
             rootProject.configure<WasmYarnRootExtension> {
-                lockFileDirectory = rootDir.resolve("gradle/wasm")
-                yarnLockMismatchReport = YarnLockMismatchReport.WARNING
+                lockFileDirectoryProperty.set(rootDir.resolve("gradle/wasm"))
+                yarnLockMismatchReportProperty.set(YarnLockMismatchReport.WARNING)
             }
         }
     }

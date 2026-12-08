@@ -25,14 +25,15 @@ repositories {
 dependencies {
     api("org.jetbrains.kotlin:kotlin-gradle-plugin:${libs.versions.kotlin.asProvider().get()}")
     api("org.gradle.toolchains:foojay-resolver:1.0.0")
-    api("com.vanniktech:gradle-maven-publish-plugin:0.34.0")
+    api("com.vanniktech:gradle-maven-publish-plugin:${libs.versions.maven.publish.get()}")
     api("org.jetbrains.intellij.plugins:gradle-changelog-plugin:${libs.versions.changelog.get()}")
     api("org.jetbrains.dokka:dokka-gradle-plugin:${libs.versions.dokka.get()}")
 
+    implementation("org.jetbrains.kotlin.ecosystem:org.jetbrains.kotlin.ecosystem.gradle.plugin:${libs.versions.kotlin.asProvider().get()}")
     implementation("dev.opensavvy.resources.producer:dev.opensavvy.resources.producer.gradle.plugin:${libs.versions.opensavvy.resources.get()}")
     implementation("dev.opensavvy.resources.consumer:dev.opensavvy.resources.consumer.gradle.plugin:${libs.versions.opensavvy.resources.get()}")
 
-    implementation(libs.kotlin.serialization)
+    implementation(libs.kotlin.serialization)     //base serialization plugin
     implementation(libs.kotlinx.html)
     implementation(libs.tomlj)
 
@@ -70,6 +71,7 @@ gradlePlugin {
 }
 
 tasks.register("version") {
+    description = "add version to the build"
     group = "publishing"
     val versionFileProvider = project.layout.buildDirectory.file("project-version.txt")
     outputs.file(versionFileProvider)
@@ -158,9 +160,8 @@ mavenPublishing {
 }
 
 kotlin {
-    abiValidation
     explicitApiWarning()
-    jvmToolchain(21)
+    jvmToolchain(25)
 }
 
 tasks.processResources.configure {
